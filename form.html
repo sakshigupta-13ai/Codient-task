@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OnClick Form used Html and JS</title>
+</head>
+<body>
+  <h1>Country, State, City Form</h1>
+
+  <h3>Select Country</h3>
+  <button onclick="selectCountry('India')">India</button>
+  <button onclick="selectCountry('USA')">USA</button>
+
+  <h3 id="stateTitle" style="display:none;">Select State</h3>
+  <div id="stateDiv"></div>
+
+  <h3 id="cityTitle" style="display:none;">Select City</h3>
+  <div id="cityDiv"></div>
+
+  <h2>Selected Data:</h2>
+  <p id="output"></p>
+
+  <script>
+    const data = {
+      India: {
+        "Uttar Pradesh": ["Lucknow", "Kanpur", "Hardoi"],
+        "Gujarat": ["Ahemdabad", "Surat", "Badodra"]
+      },
+      USA: {
+        "Alaska": ["Anchorage", "Fairbanks","Juno"],
+        "Arizona": ["Mesa", "Tuscon","Chandler"]
+      }
+    };
+
+    let selectedCountry = "";
+    let selectedState = "";
+
+    // Country select
+    function selectCountry(country) {
+      selectedCountry = country;
+      document.getElementById("output").innerHTML = "Country: " + country;
+      document.getElementById("stateTitle").style.display = "block";
+
+      let stateDiv = document.getElementById("stateDiv");
+      stateDiv.innerHTML = "";
+      for (let st in data[country]) {
+        stateDiv.innerHTML += `<button onclick="selectState('${st}')">${st}</button> `;
+      }
+    }
+
+    // State select
+    function selectState(state) {
+      selectedState = state;
+      document.getElementById("output").innerHTML = "Country: " + selectedCountry + "<br>State: " + state;
+      document.getElementById("cityTitle").style.display = "block";
+
+      let cityDiv = document.getElementById("cityDiv");
+      cityDiv.innerHTML = "";
+      data[selectedCountry][state].forEach(city => {
+        cityDiv.innerHTML += `<button onclick="selectCity('${city}')">${city}</button> `;
+      });
+    }
+
+    // City select
+    function selectCity(city) {
+      document.getElementById("output").innerHTML =
+        "Country: " + selectedCountry +
+        "<br>State: " + selectedState +
+        "<br>City: " + city;
+    }
+    
+  </script>
+</body>
+</html>

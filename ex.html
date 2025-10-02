@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Form</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f7fb; }
+    .container { max-width: 500px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    h2 { text-align: center; }
+    label { display: block; margin-top: 10px; }
+    input, textarea, select { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; }
+    button { margin-top: 15px; padding: 10px; width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #1e4ecb; }
+
+    /* Output card style */
+    .output { margin-top: 20px; padding: 0; border-radius:8px; box-shadow:0 0 10px rgba(0,0,0,0.1); overflow:hidden; }
+    .output h3 { margin:0; background:#2563eb; color:white; padding:10px; }
+    table { width:100%; border-collapse: collapse; }
+    td { padding:10px; border-bottom:1px solid #ddd; }
+    td:first-child { font-weight:bold; width:120px; background:#f9f9f9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Data Store Form</h2>
+    <form id="myForm">
+      <label>Name</label>
+      <input id="name" name="name" type="text" required placeholder="Enter your name"/>
+
+      <label>Email</label>
+      <input id="email" name="email" type="email" required placeholder="example@mail.com" />
+    
+      <label>Phone</label>
+      <input id="phone" name="phone" type="text" required placeholder="10-digit mobile" pattern="[0-9]{10}" />
+
+      <label>Address</label>
+      <textarea id="address" name="address" placeholder="full address..." required></textarea>
+
+      <label>Country</label>
+      <select id="country" required>
+        <option value="">--Select Country--</option>
+      </select>
+
+      <label>State</label>
+      <select id="state" required disabled>
+        <option value="">--Select State--</option>
+      </select>
+
+      <label>City</label>
+      <select id="city" required disabled>
+        <option value="">--Select City--</option>
+      </select>
+
+      <button type="submit">Submit</button>
+    </form>
+
+    <!-- Output area -->
+    <div class="output" id="output" style="display:none;"></div>
+  </div>
+
+  <script>
+    // Country-State-City data
+
+        const data = {
+      "India": {
+        "Uttar Pradesh": ["Lucknow", "Hardoi", "Lakhimpur Kheri"],
+        "Maharashtra": ["Mumbai", "Pune", "Nagpur"],
+        "Karnataka": ["Bengaluru", "Mysore", "Mangalore"]
+      },
+      "United States": {
+        "California": ["Los Angeles", "San Francisco", "San Diego"],
+        "Texas": ["Houston", "Dallas", "Austin"],
+        "New York": ["New York City", "Buffalo", "Rochester"]
+      },
+      "Canada": {
+        "Ontario": ["Toronto", "Ottawa", "Hamilton"],
+        "British Columbia": ["Vancouver", "Victoria", "Kelowna"],
+        "Quebec": ["Montreal", "Quebec City", "Sherbrooke"]
+      },
+      "China":{
+        "Henan":["Zhengzhou","Kaifeng","Luoyang"],
+        "Sichuan":["Chengdu","Mianyang","Deyang"],
+        "Fujian":["Suva","Lautoka","Levuka"]
+      },
+      "Australia":{
+        "Tasmania":["Hobart","Launceston","Devonport"],
+        "Victoria":["Melbourne","Geelong","Ballarat"],
+        "South Australia":["Aldinga","Angaston","Goolwa"]
+      }
+    };
+
+    const countrySel = document.getElementById('country');
+    const stateSel = document.getElementById('state');
+    const citySel = document.getElementById('city');
+
+    // Countries 
+    Object.keys(data).forEach(c => {
+      countrySel.add(new Option(c, c));
+    });
+
+    // Country change → States
+    countrySel.onchange = () => {
+      stateSel.length = 1; // reset
+      citySel.length = 1;
+      citySel.disabled = true;
+      if(countrySel.value){
+        Object.keys(data[countrySel.value]).forEach(s => {
+          stateSel.add(new Option(s, s));
+        });
+        stateSel.disabled = false;
+      }
+    };
+
+    // State change 
+    stateSel.onchange = () => {
+      citySel.length = 1;
+      if(stateSel.value){
+        data[countrySel.value][stateSel.value].forEach(city => {
+          citySel.add(new Option(city, city));
+        });
+        citySel.disabled = false;
+      }
+    };
+
+    // Form submit
+    document.getElementById('myForm').onsubmit = (e) => {
+      e.preventDefault();
+      const result = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        address: document.getElementById('address').value,
+        country: countrySel.value,
+        state: stateSel.value,
+        city: citySel.value
+      };
+
+      // Output in card/table format
+      const outputDiv = document.getElementById('output');
+      outputDiv.style.display = "block";
+      outputDiv.innerHTML = `
+        <h3>Form Data</h3>
+        <table>
+          <tr><td>Name</td><td>${result.name}</td></tr>
+          <tr><td>Email</td><td>${result.email}</td></tr>
+          <tr><td>Phone</td><td>${result.phone}</td></tr>
+          <tr><td>Address</td><td>${result.address}</td></tr>
+          <tr><td>Country</td><td>${result.country}</td></tr>
+          <tr><td>State</td><td>${result.state}</td></tr>
+          <tr><td>City</td><td>${result.city}</td></tr>
+        </table>
+      `;
+    };
+  </script>
+</body>
+</html>
+

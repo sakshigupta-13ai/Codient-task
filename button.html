@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pop up button</title>
+</head>
+<body>
+    <form id="myForm">
+        <label for="nameInput">Enter your name</label>
+        <input id="nameInput" name="name" type="text" required>
+        <button type="submit">Submit</button>
+    </form>
+
+    <dialog id="name">
+        <p id="nameText"></p>
+        <button id="closeBtn">Cancel</button>
+    </dialog>
+
+    <script>
+        const form=document.getElementById("myForm");
+        const input=document.getElementById("nameInput");
+        const dialog=document.getElementById("name");
+        const nameText=document.getElementById("nameText");
+        const closeBtn=document.getElementById("closeBtn");
+
+        form.addEventListener("submit",function (e){
+            e.preventDefault();
+            const name=input.value.trim();
+            if(!name)  
+            return;
+        nameText.textContent="Hello," + name + "!";
+        if(typeof dialog.showModal==="function"){
+            dialog.showModal();
+        } else {
+            alert("Hello," + name + "!");
+        }
+        });
+
+        closeBtn.addEventListener("click", function(){
+            dialog.close();
+        });
+
+        dialog.addEventListener("click", function(event){
+            if(event.target===dialog){
+                dialog.close();
+            }
+        });
+    </script>
+    
+</body>
+</html>
